@@ -193,7 +193,7 @@ public class DefaultNotificationServiceTest {
     @Test
     public void notification_is_not_created_for_unsupported_result() {
         svc.recordBuildCompletion("build1", Result.ABORTED, null);
-        verifyZeroInteractions(notificationFactory);
+        verifyNoInteractions(notificationFactory);
     }
     
     
@@ -201,7 +201,7 @@ public class DefaultNotificationServiceTest {
     public void notification_is_not_created_if_no_sound_is_configured() {
         svc.recordBuildCompletion("build2", Result.SUCCESS, Result.FAILURE);
         verify(configuration).getSoundUrl(BuildResult.SUCCESS_AFTER_FAILURE);
-        verifyZeroInteractions(notificationFactory);
+        verifyNoInteractions(notificationFactory);
     }
     
     

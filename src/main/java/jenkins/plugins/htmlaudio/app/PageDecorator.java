@@ -1,5 +1,6 @@
 package jenkins.plugins.htmlaudio.app;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hudson.Extension;
 
 
@@ -9,5 +10,6 @@ import hudson.Extension;
  * @author Lars Hvile
  */
 @Extension
+@SuppressFBWarnings(value = "NM_SAME_SIMPLE_NAME_AS_SUPERCLASS", justification = "For compatibility")
 public class PageDecorator extends hudson.model.PageDecorator {
 }

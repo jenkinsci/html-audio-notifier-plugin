@@ -4,39 +4,47 @@
   <parent>
     <groupId>org.jenkins-ci.plugins</groupId>
     <artifactId>plugin</artifactId>
-    <version>1.425</version>
+    <version>5.22</version>
   </parent>
 
   <groupId>jenkins.plugins.htmlaudio</groupId>
   <artifactId>html-audio-notifier</artifactId>
-  <url>https://wiki.jenkins-ci.org/display/JENKINS/Html+Audio+Notifier</url>
-  <version>0.5-SNAPSHOT</version>
+  <url>https://github.com/jenkinsci/${project.artifactId}-plugin</url>
+  <version>${revision}${changelist}</version>
   <packaging>hpi</packaging>
   
   <name>HTML Audio Notifier</name>
   
   <properties>
+    <revision>0.5</revision>
+    <changelist>-SNAPSHOT</changelist>
+    <!-- https://www.jenkins.io/doc/developer/plugin-development/choosing-jenkins-baseline/ -->
+    <jenkins.baseline>2.492</jenkins.baseline>
+    <jenkins.version>${jenkins.baseline}.3</jenkins.version>
+    <gitHubRepo>jenkinsci/html-audio-notifier-plugin</gitHubRepo>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
   
   <scm>
-    <connection>scm:git:git://github.com/jenkinsci/html-audio-notifier-plugin.git</connection>
-    <developerConnection>scm:git:git@github.com:jenkinsci/html-audio-notifier-plugin.git</developerConnection>
-    <url>https://github.com/jenkinsci/html-audio-notifier-plugin</url>
-  </scm>
+    <connection>scm:git:https://github.com/${gitHubRepo}.git</connection>
+    <developerConnection>scm:git:https://github.com/${gitHubRepo}.git</developerConnection>
+    <url>https://github.com/${gitHubRepo}</url>
+  <tag>${scmTag}</tag></scm>
+
   
-  <developers>
-    <developer>
-      <id>larshvile</id>
-      <name>Lars Hvile</name>
-      <email>lars@hulte.net</email>
-    </developer>
-  </developers>
-  
-  <ciManagement>
-    <system>jenkins</system>
-    <url>https://ci.hulte.net</url>
-  </ciManagement>
+  <dependencies>
+    <dependency>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-core</artifactId>
+        <scope>test</scope>
+    </dependency>
+    <dependency>
+        <groupId>org.jenkins-ci.plugins</groupId>
+        <artifactId>apache-httpcomponents-client-4-api</artifactId>
+        <version>4.5.14-269.vfa_2321039a_83</version>
+        <scope>test</scope>
+    </dependency>
+  </dependencies>
 
   <repositories>
     <repository>
@@ -51,34 +59,4 @@
       <url>https://repo.jenkins-ci.org/public/</url>
     </pluginRepository>
   </pluginRepositories>
-  
-  <dependencies>
-    <dependency>
-        <groupId>org.mockito</groupId>
-        <artifactId>mockito-core</artifactId>
-        <version>1.8.5</version>
-        <scope>test</scope>
-    </dependency>
-  </dependencies>
-  
-  <build>
-    <plugins>
-      <plugin>
-        <artifactId>maven-eclipse-plugin</artifactId>
-        <configuration>
-          <downloadSources>true</downloadSources>
-          <downloadJavadocs>true</downloadJavadocs>
-        </configuration>
-      </plugin>
-
-      <plugin>
-        <artifactId>maven-surefire-plugin</artifactId>
-        <configuration>
-          <excludes>
-            <exclude>support/**</exclude>
-          </excludes>
-        </configuration>
-      </plugin>
-    </plugins>
-  </build>
 </project>

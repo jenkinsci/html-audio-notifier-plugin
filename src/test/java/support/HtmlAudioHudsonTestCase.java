@@ -7,6 +7,10 @@ import hudson.model.FreeStyleBuild;
 import hudson.model.FreeStyleProject;
 import hudson.model.Result;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -17,10 +21,13 @@ import javax.servlet.http.HttpServletResponse;
 import jenkins.plugins.htmlaudio.app.HtmlAudioNotifierPlugin;
 import jenkins.plugins.htmlaudio.app.HtmlAudioNotifierPlugin.PluginDescriptor;
 
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.HttpMethod;
-import org.apache.commons.httpclient.NameValuePair;
-import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.http.NameValuePair;
+import org.apache.http.client.entity.UrlEncodedFormEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.http.message.BasicNameValuePair;
 import org.jvnet.hudson.test.HudsonTestCase;
 import org.jvnet.hudson.test.TestBuilder;
 
@@ -37,7 +44,7 @@ public class HtmlAudioHudsonTestCase extends HudsonTestCase {
     private final String systemTmpDir = System.getProperty(TMP_DIR_PROP);
     private final File testTmpDir = new File(systemTmpDir, getClass().getSimpleName());
     
-    private final HttpClient httpClient = new HttpClient();
+    private final CloseableHttpClient httpClient = HttpClients.createDefault();
     
     
     @Override
@@ -114,15 +121,15 @@ public class HtmlAudioHudsonTestCase extends HudsonTestCase {
     
     protected final String invoke(String action, String... parameters) {
         try {
-            final HttpMethod request = createRequest(action,
-                    createRequestParameters(parameters));
+            HttpPost request = createRequest(action, createRequestParameters(parameters));
             
-            if (httpClient.executeMethod(request) != HttpServletResponse.SC_OK) {
-                fail("response: " + request.getStatusLine()
-                        + "\n" + request.getResponseBodyAsString());
+            try (CloseableHttpResponse response = httpClient.execute(request)) {
+                int statusCode = response.getStatusLine().getStatusCode();
+                if (statusCode != HttpServletResponse.SC_OK) {
+                    fail("response: " + response.getStatusLine());
+                }
+                return new String(response.getEntity().getContent().readAllBytes());
             }
-            
-            return request.getResponseBodyAsString();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -132,22 +139,21 @@ public class HtmlAudioHudsonTestCase extends HudsonTestCase {
     private List<NameValuePair> createRequestParameters(String[] parameters) {
         assertTrue(parameters.length % 2 == 0);
         
-        final List<NameValuePair> result = new ArrayList<NameValuePair>();
+        final List<NameValuePair> result = new ArrayList<>();
         
         for (int i = 0; i < parameters.length; i += 2) {
-            result.add(new NameValuePair(parameters[i], parameters[i + 1]));
+            result.add(new BasicNameValuePair(parameters[i], parameters[i + 1]));
         }
         
-        result.add(new NameValuePair(".crumb", "test"));    // TODO css-forgery stuff? we have to support this for the JS-client as well...
+        result.add(new BasicNameValuePair(".crumb", "test"));
         
         return result;
     }
     
-    
-    private HttpMethod createRequest(String action, List<NameValuePair> parameters)
+    private HttpPost createRequest(String action, List<NameValuePair> parameters)
             throws IOException {
-        final PostMethod result = new PostMethod(controllerUrl() + "/" + action);
-        result.setRequestBody(parameters.toArray(new NameValuePair[0]));
+        HttpPost result = new HttpPost(controllerUrl() + "/" + action);
+        result.setEntity(new UrlEncodedFormEntity(parameters));
         return result;
     }
 

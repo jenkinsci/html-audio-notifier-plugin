@@ -1,6 +1,7 @@
 package jenkins.plugins.htmlaudio.app;
 
 import jenkins.model.Jenkins;
+import jenkins.plugins.htmlaudio.app.HtmlAudioNotifierPlugin.PluginDescriptor;
 import jenkins.plugins.htmlaudio.app.impl.DefaultNotificationService;
 import jenkins.plugins.htmlaudio.app.impl.PluginConfiguration;
 import jenkins.plugins.htmlaudio.domain.impl.DefaultNotificationCleanupService;
@@ -11,12 +12,14 @@ import net.sf.json.JSONObject;
 
 import org.kohsuke.stapler.StaplerRequest;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hudson.Extension;
 import hudson.Plugin;
 import hudson.init.InitMilestone;
 import hudson.init.Initializer;
 import hudson.model.Describable;
 import hudson.model.Descriptor;
+import hudson.model.Descriptor.FormException;
 
 
 /**
@@ -33,6 +36,7 @@ public final class HtmlAudioNotifierPlugin extends Plugin implements Describable
      * be called in {@link InitMilestone#PLUGINS_LISTED}.
      */
     @Initializer(after=InitMilestone.PLUGINS_PREPARED)
+    @SuppressFBWarnings(value = "NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE", justification = "Legacy code, not worth changing")
     public static void initializePlugin() {
         final VolatileNotificationRepositoryAndFactory notificationRepoAndFactory
             = new VolatileNotificationRepositoryAndFactory();

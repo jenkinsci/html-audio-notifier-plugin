@@ -3,6 +3,8 @@ package jenkins.plugins.htmlaudio.domain;
 import static java.lang.Long.parseLong;
 import static org.apache.commons.lang.StringUtils.isBlank;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 
 /**
  * Uniquely identifies a {@link Notification}.
@@ -55,7 +57,7 @@ public final class NotificationId implements Comparable<NotificationId> {
         return Long.valueOf(value).hashCode();
     }
     
-    
+    @SuppressFBWarnings(value = "DM_BOXED_PRIMITIVE_FOR_COMPARE", justification = "Legacy code, not worth changing")
     public int compareTo(NotificationId o) {
         return Long.valueOf(value).compareTo(o.value);
     }
