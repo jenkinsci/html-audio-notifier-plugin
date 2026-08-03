@@ -10,10 +10,10 @@ public final class StringUtils {
     
     /**
      * Returns {@code null} if a provided string is empty.
-     * @see org.apache.commons.lang.StringUtils#isBlank(String)
+     * A string is considered empty when it is null or contains only whitespace.
      */
     public static String nullIfEmpty(String str) {
-        return org.apache.commons.lang.StringUtils.isBlank(str)
+        return (str == null || str.trim().length() == 0)
             ? null
             : str;
     }

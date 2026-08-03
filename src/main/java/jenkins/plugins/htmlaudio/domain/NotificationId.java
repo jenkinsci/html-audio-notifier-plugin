@@ -1,7 +1,6 @@
 package jenkins.plugins.htmlaudio.domain;
 
 import static java.lang.Long.parseLong;
-import static org.apache.commons.lang.StringUtils.isBlank;
 
 
 /**
@@ -29,7 +28,7 @@ public final class NotificationId implements Comparable<NotificationId> {
      */
     public static NotificationId parseNotificationId(String value) {
         try {
-            return isBlank(value)
+            return (value == null || value.trim().length() == 0)
                 ? null
                 : asNotificationId(parseLong(value.trim()));
         } catch (NumberFormatException e) {
